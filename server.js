@@ -1,7 +1,7 @@
 const express = require('express');
 const app = express();
 
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 
 // データを受け取るための設定
 app.use(express.json());
