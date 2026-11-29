@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日の小さな達成記録</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f7f5f0;
+      color: #333;
+    }
+    h1 { color: #526b5b; }
+    input, button {
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 8px;
+    }
+    input {
+      width: 65%;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #526b5b;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    li {
+      background: white;
+      margin: 10px 0;
+      padding: 14px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>今日の小さな達成記録</h1>
+  <p>どんなに小さなことでも、今日できたことを記録しよう。</p>
+
+  <form id="recordForm">
+    <input id="recordInput" type="text" placeholder="今日できたことは？" required>
+    <button type="submit">記録する</button>
+  </form>
+
+  <h2>これまでの記録</h2>
+  <ul id="recordList"></ul>
+
+  <script>
+    async function loadRecords() {
+      const response = await fetch('/api/records');
+      const records = await response.json();
+
+      const list = document.getElementById('recordList');
+      list.innerHTML = '';
+
+      records.forEach(record => {
+        const li = document.createElement('li');
+        li.textContent = record;
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('recordForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const input = document.getElementById('recordInput');
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      await fetch('/api/records', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+
+      input.value = '';
+      loadRecords();
+    });
+
+    loadRecords();
+  </script>
+</body>
+</html>
